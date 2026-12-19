@@ -88,6 +88,20 @@
     background: #262b36; font-weight: 700; font-size: 14px;
   }
   .steps svg { width: 20px; height: 20px; vertical-align: -4px; }
+  dialog {
+    border: 0; padding: 0; border-radius: 22px;
+    background: #151922; color: #e9ecf2;
+    width: min(340px, calc(100vw - 40px));
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  dialog::backdrop { background: rgba(5,6,9,.7); }
+  .pop-inner { padding: 26px 22px 22px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+  .pop-inner img { border-radius: 16px; }
+  .pop-inner h2 { margin: 4px 0 0; font-size: 20px; }
+  .pop-inner p { color: #b4bbc9; }
+  .pop-inner b { color: #e9ecf2; }
+  .pop-inner .btn { margin-top: 8px; }
+  .sub { font-size: 14px; color: #8d95a6; }
   .link { color: #8d95a6; font-size: 15px; text-decoration: none; padding: 6px; }
   .link:hover { color: #e9ecf2; }
 </style>
@@ -107,8 +121,8 @@
 
   <!-- Chrome on Android / desktop -->
   <section id="s-install" hidden>
-    <button class="btn" id="install" type="button" disabled>Install</button>
-    <p id="installed-note" hidden>Already installed? Open Pong from your apps.</p>
+    <button class="btn" id="install" type="button">Install</button>
+    <p class="sub">Already installed? Open Pong from your home screen.</p>
   </section>
 
   <!-- Chrome on iPhone / iPad -->
@@ -128,6 +142,15 @@
 
   <a class="link" id="play-here" href="play.html" hidden>Play in browser</a>
 </main>
+
+<dialog id="pop" aria-labelledby="pop-title">
+  <div class="pop-inner">
+    <img src="icons/icon-192.png" alt="" width="64" height="64">
+    <h2 id="pop-title"></h2>
+    <p id="pop-body"></p>
+    <button class="btn" id="pop-ok" type="button">OK</button>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -171,32 +194,44 @@
 
   show('s-install');
   var installBtn = $('install');
+  var installed = false;   // true once we know the app is on this device
 
-  function ready() {
-    installBtn.disabled = false;
-    hide('installed-note');
+  // Ask Chrome whether this app is already installed (works on Android Chrome;
+  // other platforms just say "no" and we fall back to the menu hint).
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function (apps) {
+      if (apps && apps.length) installed = true;
+    }).catch(function () {});
   }
-  if (window.__installEvent) ready();
-  document.addEventListener('installready', ready);
 
-  // No install offer after a few seconds usually means it's already installed.
-  setTimeout(function () {
-    if (!window.__installEvent && $('s-done').hidden) show('installed-note');
-  }, 3500);
+  function popup(title, body) {
+    $('pop-title').textContent = title;
+    $('pop-body').innerHTML = body;
+    var d = $('pop');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  $('pop-ok').addEventListener('click', function () { $('pop').close(); });
+  $('pop').addEventListener('click', function (e) {
+    if (e.target === this) this.close();   // tap outside to close
+  });
 
   installBtn.addEventListener('click', function () {
     var e = window.__installEvent;
-    if (!e) return;
-    installBtn.disabled = true;
-    e.prompt();
-    e.userChoice.then(function () {
-      // If they cancel, Chrome offers the install again later and the button re-enables.
-      window.__installEvent = null;
-    });
+    if (e && !installed) {
+      e.prompt();
+      e.userChoice.then(function () { window.__installEvent = null; });
+      return;
+    }
+    if (installed) {
+      popup('Already installed', 'Open <b>Pong</b> from your home screen.');
+    } else {
+      popup('Already installed?', 'Open <b>Pong</b> from your home screen.<br>If not, tap <b>&#8942;</b> then <b>Install app</b>.');
+    }
   });
 
   window.addEventListener('appinstalled', function () {
     window.__installEvent = null;
+    installed = true;
     hide('s-install');
     show('s-done');
   });
