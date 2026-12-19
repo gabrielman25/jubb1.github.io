@@ -20,34 +20,83 @@
     window.__installEvent = e;
   });
 </script>
+<!--
+  Store listing layout. The words on this page that change per app (developer, stats,
+  screenshot cards, about text, tags) live in store.json next to this file: edit that,
+  not this page. Screenshot cards are HTML, so their text stays editable and they can be
+  animated with CSS; a card can show an "image" or a looping "video".
+-->
 <style>
   html, body { margin: 0; }
   body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
   [hidden] { display: none !important; }
 
-  /* band: the app's colour, nav included (kit: detail pages open with a band) */
-  .band { padding-top: env(safe-area-inset-top); padding-bottom: 2.4rem; --g-pattern: url(pwa-assets/patterns/diamond.png); }
-  .band .g-nav { position: relative; background: transparent; box-shadow: none; }
-  .band .g-nav .g-logo { height: 1.6rem; }
-  .hero { display: flex; flex-direction: column; align-items: center; gap: .9rem; padding: 1.2rem 1.25rem 0; text-align: center; }
-  .app-tile { width: 6.75rem; height: 6.75rem; border-radius: 28.5%; display: block; outline: var(--g-bw) solid color-mix(in srgb, var(--g-on-accent) 22%, transparent); outline-offset: -1px; }
-  .title { margin: 0; color: var(--g-on-accent); }
-  .title.fun { font: 700 clamp(2.8rem, 13vw, 4rem)/.95 var(--g-font-fun); }
-  .title.shout { font: 900 clamp(2.4rem, 11vw, 3.6rem)/var(--g-lh-shout) var(--g-font); letter-spacing: -.015em; text-transform: uppercase; }
-  .by { margin: 0; font-size: var(--g-fs-md); color: var(--g-on-accent); }
+  /* top bar: the app's colour (kit band), logo left */
+  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/diamond.png); }
+  .topbar .g-nav { position: relative; background: transparent; box-shadow: none; padding-top: .7rem; padding-bottom: .7rem; }
+  .topbar .g-nav .g-logo { height: 1.5rem; }
 
-  main { width: 100%; max-width: 25rem; margin: 0 auto; padding: 2rem 1.25rem 0; box-sizing: border-box; flex: 1; }
-  section { display: grid; gap: .9rem; }
+  main { width: 100%; max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 0; box-sizing: border-box; flex: 1; }
+
+  /* app header: icon, name, developer, small meta line */
+  .app-head { display: flex; gap: 1.1rem; align-items: center; }
+  .app-icon { width: 4.75rem; height: 4.75rem; border-radius: 28.5%; flex: none; display: block; }
+  .app-name { margin: 0; font: 800 clamp(1.6rem, 6vw, 2.1rem)/1.05 var(--g-font); letter-spacing: -.025em; }
+  .app-name.fun { font: 700 clamp(1.8rem, 7vw, 2.4rem)/1 var(--g-font-fun); letter-spacing: 0; }
+  .app-dev { margin: .3rem 0 0; font-weight: 700; color: var(--g-accent-text); }
+  .app-meta { margin: .1rem 0 0; font-size: var(--g-fs-sm); color: var(--g-muted); }
+
+  /* stats row: value over label, like a store listing (only true facts go in store.json) */
+  .stats { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: .5rem; text-align: center; max-width: 30rem; }
+  .stats li { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 0; }
+  .stats b { font-size: var(--g-fs-md); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .stats span { font-size: var(--g-fs-xs); color: var(--g-muted); line-height: 1.25; }
+
+  /* install area */
+  .actions { margin-top: 1.4rem; display: grid; gap: .8rem; max-width: 28rem; }
+  .actions .actions { margin-top: 0; }
   .wide { width: 100%; box-sizing: border-box; }
-  .center { margin: 0; text-align: center; }
-  .lead { margin: 0; text-align: center; font-weight: 700; font-size: var(--g-fs-lg); letter-spacing: -.01em; }
-
+  .lead { margin: 0; font-weight: 700; font-size: var(--g-fs-lg); letter-spacing: -.01em; }
+  .note { margin: 0; font-size: var(--g-fs-sm); color: var(--g-muted); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: s; }
   .steps li { display: flex; align-items: center; gap: .85rem; counter-increment: s; line-height: 1.35; }
   .steps li::before { content: counter(s); flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
     background: var(--g-accent); color: var(--g-on-accent); font: 900 1.05rem/1 var(--g-font); }
   .steps .g-icon { font-size: 1.1em; }
-  .toggle { justify-self: center; border: 0; background: none; padding: .6rem .8rem; font: inherit; font-size: var(--g-fs-md); cursor: pointer; }
+  .toggle { justify-self: start; border: 0; background: none; padding: .4rem 0; font: inherit; font-size: var(--g-fs-md); cursor: pointer; }
+
+  /* screenshot cards: swipe sideways */
+  .shots-wrap { position: relative; margin: 2rem -1.25rem 0; }
+  .shots { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .2rem 1.25rem .6rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot { --h: clamp(19rem, 62vw, 24rem); position: relative; flex: none; height: var(--h); aspect-ratio: 9 / 16; margin: 0; scroll-snap-align: start;
+    border-radius: var(--g-r-cover); overflow: hidden; background: var(--g-accent); color: var(--g-on-accent);
+    --g-pattern: url(pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; }
+  .shot { display: flex; flex-direction: column; }
+  .shot .cap { position: relative; z-index: 1; padding: 1.1rem .95rem 0; text-align: center; }
+  .shot h3 { margin: 0; font: 900 calc(var(--h) * .068)/.95 var(--g-font); letter-spacing: -.01em; text-transform: uppercase; }
+  .shot p { margin: .45rem 0 0; font: 600 calc(var(--h) * .041)/1.25 var(--g-font); }
+  /* the phone takes whatever height the caption leaves, so any headline length fits */
+  .shot .phone-wrap { position: relative; z-index: 1; flex: 1; min-height: 40%; margin: calc(var(--h) * .045) 12% -1rem; transition: transform var(--g-dur-4) var(--g-ease); }
+  .shot .phone { position: absolute; inset: 0; border: .4rem solid var(--g-ink); border-bottom: 0; border-radius: 1.4rem 1.4rem 0 0; background: var(--g-ink); overflow: hidden; }
+  .shot .phone img, .shot .phone video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 1rem 1rem 0 0; }
+  /* stickers sit on the phone's top corner, clear of the headline */
+  .shot .g-sticker { position: absolute; z-index: 2; top: -1.1rem; right: -7%; left: auto; font-size: calc(var(--h) * .05); transform: rotate(4deg); }
+  .shot .g-sticker.is-left { right: auto; left: -7%; transform: rotate(-4deg); }
+  /* cheap motion: the phone rises a little the first time a card scrolls into view */
+  .shot:not(.is-in) .phone-wrap { transform: translateY(1.2rem); }
+  @media (prefers-reduced-motion: reduce) { .shot .phone-wrap { transition: none; transform: none !important; } }
+  .shots-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; }
+  .shots-btn.prev { left: .25rem; } .shots-btn.next { right: .25rem; }
+  @media (hover: none), (max-width: 640px) { .shots-btn { display: none; } }
+
+  /* about */
+  .about { margin-top: 1.8rem; }
+  .about h2 { margin: 0 0 .6rem; display: flex; align-items: center; justify-content: space-between; font: 800 var(--g-fs-xl)/1.2 var(--g-font); letter-spacing: -.02em; }
+  .about h2 .g-icon { color: var(--g-accent-text); }
+  .about p { margin: 0; color: var(--g-text-2); line-height: 1.5; white-space: pre-line; }
+  .about .g-pills { justify-content: flex-start; margin-top: 1rem; }
+  .about .updated { margin-top: 1rem; font-size: var(--g-fs-sm); color: var(--g-muted); }
 
   /* "Tap Share" pointer: iPhone/iPad only, sits under (or above) Chrome's Share button */
   .callout { position: fixed; z-index: 50; display: none; pointer-events: none; }
@@ -75,49 +124,83 @@
   .g-footer .g-brandmark { width: 1.9rem; height: 2.4rem; }
   .g-footer-small { margin: .6rem 0 0; }
   html[data-bar=bottom] .g-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+  /* ?shot=N shows one card full-window: used to make the manifest's screenshot images */
+  html.solo body > *:not(.solo-stage) { display: none !important; }
+  .solo-stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--g-bg); }
+  .solo-stage .shot { --h: 100vh; border-radius: 0; }
 </style>
 </head>
 <body class="g-root">
 
-<header class="band g-band g-has-pattern">
+<header class="topbar g-band g-has-pattern">
   <div class="g-pattern"></div>
   <nav class="g-nav" aria-label="Grug Digital">
     <img class="g-logo" src="pwa-assets/logos/lockup-ink.svg" alt="Grug Digital">
   </nav>
-  <div class="hero">
-    <img class="app-tile" src="icons/icon-512.png" alt="" width="108" height="108">
-    <h1 class="title fun">Pong</h1>
-    <p class="by">by Grug Digital</p>
-  </div>
 </header>
 
 <main>
-  <section id="s-blocked" hidden>
-    <p class="lead">Pong runs in Google Chrome.</p>
-    <a class="g-btn g-btn--primary g-btn--lg wide" id="open-chrome" href="#" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13 2a1 1 0 0 1 1 1v10a1 1 0 1 1-2 0V5.414l-8.293 8.293a1 1 0 1 1-1.414-1.414L10.586 4H3a1 1 0 0 1 0-2z"></path></svg>Open in Chrome</a>
-    <a class="g-btn g-btn--lg wide" id="get-chrome" href="https://www.google.com/chrome/" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 11c.939 0 1.829.067 2.644.18a9.4 9.4 0 0 1-.71 2.03c-.328.656-.691 1.121-1.041 1.411C8.55 14.905 8.248 15 8 15s-.55-.095-.893-.379c-.35-.29-.713-.755-1.04-1.411a9.4 9.4 0 0 1-.712-2.03C6.17 11.068 7.061 11 8 11M4.368 11.346c.198.858.47 1.642.804 2.311q.274.546.594.977a7 7 0 0 1-3.512-2.638q.204-.091.44-.18a11 11 0 0 1 1.674-.47M11.63 11.346c.626.128 1.19.287 1.676.47q.236.088.44.18a7 7 0 0 1-3.513 2.638q.32-.43.595-.977c.335-.67.605-1.453.803-2.311M1.74 4.866c.666.313 1.494.577 2.439.77A15.5 15.5 0 0 0 4 8c0 .803.06 1.6.179 2.363-.945.193-1.773.457-2.439.77A7 7 0 0 1 1 8c0-1.127.267-2.19.74-3.134M14.259 4.866C14.732 5.81 15 6.873 15 8s-.268 2.19-.741 3.133c-.666-.313-1.494-.577-2.439-.77a15.524 15.524 0 0 0 0-4.728c.945-.192 1.773-.456 2.439-.769M10.835 5.806C10.943 6.512 11 7.252 11 8s-.057 1.487-.165 2.193A20 20 0 0 0 8 10c-.999 0-1.955.068-2.836.193A14.5 14.5 0 0 1 5 8c0-.748.056-1.488.164-2.194A20 20 0 0 0 8 6c.998 0 1.954-.07 2.835-.194M8 1c.248 0 .55.095.893.379.35.29.713.755 1.04 1.411.287.573.53 1.259.71 2.028a19.2 19.2 0 0 1-5.288 0c.182-.77.425-1.455.711-2.028.328-.656.691-1.121 1.041-1.411C7.45 1.095 7.752 1 8 1M5.766 1.365a6.6 6.6 0 0 0-.594.978c-.335.67-.606 1.452-.804 2.31a11 11 0 0 1-1.674-.468 7 7 0 0 1-.44-.182 7 7 0 0 1 3.512-2.638M10.233 1.365a7 7 0 0 1 3.512 2.638 7 7 0 0 1-.44.182c-.485.182-1.049.34-1.674.468a10.4 10.4 0 0 0-.803-2.31 6.6 6.6 0 0 0-.595-.978"></path></svg>Get Chrome</a>
-    <button class="g-btn g-btn--lg wide" id="copy" type="button" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M12 3.27c.597.345 1 .99 1 1.73v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5c0-.74.403-1.385 1-1.73V5a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2z"></path> <path fill="currentColor" d="M8 1a2 2 0 0 1 2 2h1v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3h1a2 2 0 0 1 2-2m0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path></svg><span>Copy link</span></button>
-  </section>
-
-  <section id="s-install" hidden>
-    <button class="g-btn g-btn--primary g-btn--lg wide" id="install" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M8 1a1 1 0 0 1 1 1v5.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L7 7.586V2a1 1 0 0 1 1-1"></path></svg>Install</button>
-    <p class="g-small center">Already installed? Open Pong from your home screen.</p>
-  </section>
-
-  <section id="s-ios" hidden>
-    <div class="g-card">
-      <ol class="steps">
-        <li><span>Tap <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M7.37 1.225a1 1 0 0 1 1.337.068l4 4a1 1 0 0 1-1.414 1.414L9 4.414V10a1 1 0 0 1-2 0V4.414L4.707 6.707a1 1 0 0 1-1.414-1.414l4-4z"></path></svg> <b>Share</b> <span id="share-where">in the address bar</span></span></li>
-        <li><span>Tap <b>Add to Home Screen</b></span></li>
-      </ol>
+  <div class="app-head">
+    <img class="app-icon" src="icons/icon-192.png" alt="" width="76" height="76">
+    <div>
+      <h1 class="app-name fun">Pong</h1>
+      <p class="app-dev" id="dev" hidden></p>
+      <p class="app-meta" id="meta" hidden></p>
     </div>
-    <p class="g-small center">Already added? Open Pong from your home screen.</p>
-    <button class="toggle g-link" id="bar-toggle" type="button" hidden>Bar at the bottom?</button>
-  </section>
+  </div>
 
-  <section id="s-done" hidden>
-    <p class="lead"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z"></path></svg> Installed</p>
-    <p class="g-small center">Open Pong from your home screen.</p>
+  <ul class="stats" id="stats" hidden></ul>
+
+  <div class="actions">
+    <section id="s-blocked" hidden>
+      <div class="actions">
+        <p class="lead">Pong runs in Google Chrome.</p>
+        <a class="g-btn g-btn--primary g-btn--lg wide" id="open-chrome" href="#" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13 2a1 1 0 0 1 1 1v10a1 1 0 1 1-2 0V5.414l-8.293 8.293a1 1 0 1 1-1.414-1.414L10.586 4H3a1 1 0 0 1 0-2z"></path></svg>Open in Chrome</a>
+        <a class="g-btn g-btn--lg wide" id="get-chrome" href="https://www.google.com/chrome/" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 11c.939 0 1.829.067 2.644.18a9.4 9.4 0 0 1-.71 2.03c-.328.656-.691 1.121-1.041 1.411C8.55 14.905 8.248 15 8 15s-.55-.095-.893-.379c-.35-.29-.713-.755-1.04-1.411a9.4 9.4 0 0 1-.712-2.03C6.17 11.068 7.061 11 8 11M4.368 11.346c.198.858.47 1.642.804 2.311q.274.546.594.977a7 7 0 0 1-3.512-2.638q.204-.091.44-.18a11 11 0 0 1 1.674-.47M11.63 11.346c.626.128 1.19.287 1.676.47q.236.088.44.18a7 7 0 0 1-3.513 2.638q.32-.43.595-.977c.335-.67.605-1.453.803-2.311M1.74 4.866c.666.313 1.494.577 2.439.77A15.5 15.5 0 0 0 4 8c0 .803.06 1.6.179 2.363-.945.193-1.773.457-2.439.77A7 7 0 0 1 1 8c0-1.127.267-2.19.74-3.134M14.259 4.866C14.732 5.81 15 6.873 15 8s-.268 2.19-.741 3.133c-.666-.313-1.494-.577-2.439-.77a15.524 15.524 0 0 0 0-4.728c.945-.192 1.773-.456 2.439-.769M10.835 5.806C10.943 6.512 11 7.252 11 8s-.057 1.487-.165 2.193A20 20 0 0 0 8 10c-.999 0-1.955.068-2.836.193A14.5 14.5 0 0 1 5 8c0-.748.056-1.488.164-2.194A20 20 0 0 0 8 6c.998 0 1.954-.07 2.835-.194M8 1c.248 0 .55.095.893.379.35.29.713.755 1.04 1.411.287.573.53 1.259.71 2.028a19.2 19.2 0 0 1-5.288 0c.182-.77.425-1.455.711-2.028.328-.656.691-1.121 1.041-1.411C7.45 1.095 7.752 1 8 1M5.766 1.365a6.6 6.6 0 0 0-.594.978c-.335.67-.606 1.452-.804 2.31a11 11 0 0 1-1.674-.468 7 7 0 0 1-.44-.182 7 7 0 0 1 3.512-2.638M10.233 1.365a7 7 0 0 1 3.512 2.638 7 7 0 0 1-.44.182c-.485.182-1.049.34-1.674.468a10.4 10.4 0 0 0-.803-2.31 6.6 6.6 0 0 0-.595-.978"></path></svg>Get Chrome</a>
+        <button class="g-btn g-btn--lg wide" id="copy" type="button" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M12 3.27c.597.345 1 .99 1 1.73v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5c0-.74.403-1.385 1-1.73V5a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2z"></path> <path fill="currentColor" d="M8 1a2 2 0 0 1 2 2h1v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3h1a2 2 0 0 1 2-2m0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path></svg><span>Copy link</span></button>
+      </div>
+    </section>
+
+    <section id="s-install" hidden>
+      <div class="actions">
+        <button class="g-btn g-btn--primary g-btn--lg wide" id="install" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M8 1a1 1 0 0 1 1 1v5.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L7 7.586V2a1 1 0 0 1 1-1"></path></svg>Install</button>
+        <p class="note">Already installed? Open Pong from your home screen.</p>
+      </div>
+    </section>
+
+    <section id="s-ios" hidden>
+      <div class="actions">
+        <div class="g-card">
+          <ol class="steps">
+            <li><span>Tap <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M7.37 1.225a1 1 0 0 1 1.337.068l4 4a1 1 0 0 1-1.414 1.414L9 4.414V10a1 1 0 0 1-2 0V4.414L4.707 6.707a1 1 0 0 1-1.414-1.414l4-4z"></path></svg> <b>Share</b> <span id="share-where">in the address bar</span></span></li>
+            <li><span>Tap <b>Add to Home Screen</b></span></li>
+          </ol>
+        </div>
+        <p class="note">Already added? Open Pong from your home screen.</p>
+        <button class="toggle g-link" id="bar-toggle" type="button" hidden>Bar at the bottom?</button>
+      </div>
+    </section>
+
+    <section id="s-done" hidden>
+      <div class="actions">
+        <p class="lead"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z"></path></svg> Installed</p>
+        <p class="note">Open Pong from your home screen.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="shots-wrap" id="shots-wrap" hidden>
+    <div class="shots" id="shots" aria-label="Screenshots"></div>
+    <button class="g-tray-btn shots-btn prev" type="button" aria-label="Previous screenshots"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M7.293 1.293a1 1 0 1 1 1.414 1.414L4.414 7H14a1 1 0 0 1 0 2H4.414l4.293 4.293a1 1 0 0 1-1.414 1.414l-6-6a1 1 0 0 1 0-1.414z"></path></svg></button>
+    <button class="g-tray-btn shots-btn next" type="button" aria-label="Next screenshots"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M7.293 1.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L11.586 9H2a1 1 0 0 1 0-2h9.586L7.293 2.707a1 1 0 0 1 0-1.414"></path></svg></button>
+  </div>
+
+  <section class="about" id="about" hidden>
+    <h2><span id="about-heading"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M7.293 1.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L11.586 9H2a1 1 0 0 1 0-2h9.586L7.293 2.707a1 1 0 0 1 0-1.414"></path></svg></h2>
+    <p id="about-text"></p>
+    <div class="g-pills" id="tags"></div>
+    <p class="updated" id="updated"></p>
   </section>
 </main>
 
@@ -140,7 +223,114 @@
 </dialog>
 
 <script>
+/* ---------- listing content from store.json ---------- */
 (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var solo = /[?&]shot=(\d+)/.exec(location.search);
+
+  function card(s) {
+    var f = el('figure', 'shot g-has-pattern');
+    f.appendChild(el('div', 'g-pattern'));
+    var cap = el('figcaption', 'cap');
+    if (s.title) cap.appendChild(el('h3', '', s.title));
+    if (s.sub) cap.appendChild(el('p', '', s.sub));
+    f.appendChild(cap);
+    var wrap = el('div', 'phone-wrap');
+    if (s.sticker && (s.sticker.text || s.sticker.strip)) {
+      var st = el('div', 'g-sticker' + (s.sticker.side === 'left' ? ' is-left' : ''));
+      st.setAttribute('data-g-accent', s.sticker.accent || 'purple');
+      st.appendChild(el('span', '', s.sticker.text || ''));
+      if (s.sticker.strip) st.appendChild(el('b', '', s.sticker.strip));
+      wrap.appendChild(st);
+    }
+    var phone = el('div', 'phone');
+    var focus = { top: 'center top', center: 'center', bottom: 'center bottom' }[s.focus] || s.focus || '';
+    if (s.video) {
+      var v = el('video');
+      v.muted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      if (s.image) v.poster = s.image;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { v.autoplay = true; v.setAttribute('autoplay', ''); }
+      v.src = s.video;
+      if (focus) v.style.objectPosition = focus;
+      phone.appendChild(v);
+    } else if (s.image) {
+      var img = el('img'); img.src = s.image; img.alt = s.alt || s.title || ''; img.loading = 'lazy';
+      if (focus) img.style.objectPosition = focus;
+      phone.appendChild(img);
+    }
+    wrap.appendChild(phone);
+    f.appendChild(wrap);
+    return f;
+  }
+
+  fetch('store.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    var shots = (d.screenshots || []).filter(function (s) { return s.image || s.video; });
+
+    if (solo) {   // one card, full window, for rendering the manifest's screenshot images
+      var n = +solo[1];
+      if (!shots[n]) return;
+      document.documentElement.classList.add('solo');
+      var stage = el('div', 'solo-stage');
+      var c = card(shots[n]); c.classList.add('is-in');
+      c.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; });
+      stage.appendChild(c); document.body.appendChild(stage);
+      return;
+    }
+
+    if (d.developer) { $('dev').textContent = d.developer; $('dev').hidden = false; }
+    if (d.meta) { $('meta').textContent = d.meta; $('meta').hidden = false; }
+
+    var stats = (d.stats || []).slice(0, 4);
+    if (stats.length) {
+      stats.forEach(function (s) {
+        var li = el('li'); li.appendChild(el('b', '', s.value)); li.appendChild(el('span', '', s.label));
+        $('stats').appendChild(li);
+      });
+      $('stats').style.setProperty('--n', stats.length);
+      $('stats').hidden = false;
+    }
+
+    if (shots.length) {
+      var row = $('shots');
+      shots.forEach(function (s) { row.appendChild(card(s)); });
+      $('shots-wrap').hidden = false;
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+        }, { root: row, threshold: .35 });
+        Array.prototype.forEach.call(row.children, function (c) { io.observe(c); });
+      } else {
+        Array.prototype.forEach.call(row.children, function (c) { c.classList.add('is-in'); });
+      }
+      document.querySelectorAll('.shots-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var w = row.firstElementChild ? row.firstElementChild.offsetWidth + 12 : 200;
+          row.scrollBy({ left: (b.classList.contains('next') ? 1 : -1) * w * 2, behavior: 'smooth' });
+        });
+      });
+    }
+
+    var a = d.about || {};
+    if (a.text || (a.tags && a.tags.length)) {
+      $('about-heading').textContent = a.heading || 'About this app';
+      $('about-text').textContent = a.text || '';
+      (a.tags || []).forEach(function (t) { $('tags').appendChild(el('span', 'g-pill g-pill--sm', t)); });
+      if (a.updated) $('updated').textContent = 'Updated ' + a.updated; else $('updated').hidden = true;
+      $('about').hidden = false;
+    }
+  }).catch(function () {});
+})();
+
+/* ---------- install flow ---------- */
+(function () {
+  if (/[?&]shot=\d+/.test(location.search)) return;
   var env = window.PWA_ENV;
   var html = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
@@ -175,14 +365,13 @@
     return;
   }
 
-  // ---------- Chrome on iPhone / iPad: steps + a pointer at the Share button ----------
+  // Chrome on iPhone / iPad: steps + a pointer at the Share button
   if (env.isIOS) {
     show('s-ios');
     var isPad = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     html.setAttribute('data-ios', '');
     if (isPad) html.setAttribute('data-pad', '');
     var landscape = matchMedia('(orientation: landscape)');
-
     // Chrome doesn't tell pages where its address bar is. iPad: always on top.
     // iPhone held sideways: Chrome moves it to the top. iPhone upright: top by default,
     // and the person can flip it with the link, which we remember.
@@ -204,7 +393,7 @@
     return;
   }
 
-  // ---------- Chrome on Android / desktop ----------
+  // Chrome on Android / desktop
   show('s-install');
   var installed = false;
   if (navigator.getInstalledRelatedApps) {
@@ -212,7 +401,6 @@
       if (apps && apps.length) installed = true;
     }).catch(function () {});
   }
-
   function popup(title, body) {
     $('pop-title').textContent = title;
     $('pop-body').innerHTML = body;
@@ -221,7 +409,6 @@
   }
   $('pop-ok').addEventListener('click', function () { $('pop').close(); });
   $('pop').addEventListener('click', function (e) { if (e.target === this) this.close(); });
-
   $('install').addEventListener('click', function () {
     var e = window.__installEvent;
     if (e && !installed) {
@@ -232,7 +419,6 @@
     if (installed) popup('Already installed', 'Open <b>' + NAME + '</b> from your home screen.');
     else popup('Already installed?', 'Open <b>' + NAME + '</b> from your home screen. If not, tap <b>&#8942;</b> then <b>Install app</b>.');
   });
-
   window.addEventListener('appinstalled', function () {
     window.__installEvent = null;
     installed = true;

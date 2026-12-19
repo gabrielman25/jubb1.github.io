@@ -1,5 +1,5 @@
 // Network-first: always try for the latest version, fall back to the saved copy offline.
-const CACHE = 'pong-v3';
+const CACHE = 'pong-v4';
 const CORE = [
   './',
   'index.html',

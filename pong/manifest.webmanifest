@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Pong",
   "short_name": "Pong",
-  "description": "A super basic game of Pong.",
+  "description": "Pong, the way you remember it. Drag your paddle and be the first to 7. Works offline, no ads.",
   "start_url": "./play.html",
   "scope": "./",
   "display": "standalone",
@@ -36,6 +36,36 @@
     {
       "platform": "webapp",
       "url": "https://gabrielman25.github.io/jubb1.github.io/pong/manifest.webmanifest"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store/card-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "The classic, rebuilt"
+    },
+    {
+      "src": "store/card-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Drag to defend"
+    },
+    {
+      "src": "store/card-3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "First to 7 wins"
+    },
+    {
+      "src": "store/card-4.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Plays in seconds"
     }
   ]
 }

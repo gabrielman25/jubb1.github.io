@@ -1,0 +1,65 @@
+{
+  "_help": "Words on the install page. Edit freely; make_pwa.py never overwrites this file. stats: up to 4, true facts only (no invented ratings or download counts). screenshots: cards in order; title is the big uppercase line, sub the smaller one, image or video (a short muted loop) is what the phone shows, focus (top, center, bottom, or a CSS position like \"center 70%\") picks which part of it, sticker is optional: {\"text\": \"Free\", \"strip\": \"No ads\", \"accent\": \"purple\", \"side\": \"right|left\"}.",
+  "developer": "Grug Digital",
+  "meta": "No ads · No account",
+  "stats": [
+    {
+      "value": "Free",
+      "label": "Price"
+    },
+    {
+      "value": "Offline",
+      "label": "Works anywhere"
+    },
+    {
+      "value": "210 KB",
+      "label": "Size"
+    },
+    {
+      "value": "Chrome",
+      "label": "Runs in"
+    }
+  ],
+  "screenshots": [
+    {
+      "title": "The classic, rebuilt",
+      "sub": "Fast, smooth Pong made for your phone.",
+      "image": "store/rally.png",
+      "focus": "center"
+    },
+    {
+      "title": "Drag to defend",
+      "sub": "Your thumb is the paddle.",
+      "image": "store/save.png",
+      "focus": "center 72%"
+    },
+    {
+      "title": "First to 7 wins",
+      "sub": "Think you can beat the computer?",
+      "image": "store/win.png",
+      "focus": "center"
+    },
+    {
+      "title": "Plays in seconds",
+      "sub": "Tiny install. Works offline.",
+      "image": "store/serve.png",
+      "focus": "center 38%",
+      "sticker": {
+        "text": "Free",
+        "strip": "No ads",
+        "accent": "purple"
+      }
+    }
+  ],
+  "about": {
+    "heading": "About this game",
+    "text": "Pong, the way you remember it. Drag your paddle, send the ball back and be the first to 7 points against the computer.\n\nIt installs in seconds, works offline and has no ads or account to make.",
+    "tags": [
+      "Arcade",
+      "Classic",
+      "Single player",
+      "Offline"
+    ],
+    "updated": "Dec 19, 2026"
+  }
+}
