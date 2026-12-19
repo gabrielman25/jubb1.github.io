@@ -1,203 +1,212 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-g-theme="light" data-g-accent="yellow">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pong</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#FFC833">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pong">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="gate.js"></script>
+<link rel="preload" href="pwa-assets/fonts/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pwa-assets/grug.css">
+<script src="pwa-guard.js" data-role="install"></script>
 <script>
-  // Opened from the home screen / app list: go straight to the game.
-  if (APP_ENV.standalone) location.replace('play.html');
-  // Catch the install event as early as possible.
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     window.__installEvent = e;
-    document.dispatchEvent(new Event('installready'));
   });
 </script>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    background: #0b0d12;
-    color: #e9ecf2;
-    font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    padding-top: max(24px, env(safe-area-inset-top));
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
-  }
-  main {
-    width: 100%;
-    max-width: 360px;
-    text-align: center;
-    display: grid;
-    gap: 20px;
-    justify-items: center;
-  }
-  .logo { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-  h1 {
-    margin: 0;
-    font: 700 44px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    letter-spacing: .12em;
-  }
-  section { display: grid; gap: 12px; width: 100%; }
-  section[hidden], [hidden] { display: none !important; }
-  p { margin: 0; color: #a9b0bf; }
-  .btn {
-    appearance: none;
-    border: 0;
-    border-radius: 14px;
-    padding: 16px 20px;
-    width: 100%;
-    font-family: inherit;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1;
-    background: #ffffff;
-    color: #0b0d12;
-    cursor: pointer;
-    text-decoration: none;
-    display: block;
-    transition: transform .08s ease, opacity .2s ease;
-  }
-  .btn:active { transform: scale(.98); }
-  .btn:disabled { opacity: .35; cursor: default; }
-  .btn.ghost { background: #1a1e27; color: #e9ecf2; }
-  .steps {
-    margin: 0; padding: 18px 20px; list-style: none;
-    background: #151922; border-radius: 16px;
-    display: grid; gap: 14px; text-align: left;
-    counter-reset: step;
-  }
-  .steps li { display: flex; align-items: center; gap: 12px; counter-increment: step; }
-  .steps li::before {
-    content: counter(step);
-    flex: none; width: 28px; height: 28px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: #262b36; font-weight: 700; font-size: 14px;
-  }
-  .steps svg { width: 20px; height: 20px; vertical-align: -4px; }
-  dialog {
-    border: 0; padding: 0; border-radius: 22px;
-    background: #151922; color: #e9ecf2;
-    width: min(340px, calc(100vw - 40px));
-    box-shadow: 0 24px 60px rgba(0,0,0,.55);
-  }
-  dialog::backdrop { background: rgba(5,6,9,.7); }
-  .pop-inner { padding: 26px 22px 22px; display: grid; gap: 12px; justify-items: center; text-align: center; }
-  .pop-inner img { border-radius: 16px; }
-  .pop-inner h2 { margin: 4px 0 0; font-size: 20px; }
-  .pop-inner p { color: #b4bbc9; }
-  .pop-inner b { color: #e9ecf2; }
-  .pop-inner .btn { margin-top: 8px; }
-  .sub { font-size: 14px; color: #8d95a6; }
-  .link { color: #8d95a6; font-size: 15px; text-decoration: none; padding: 6px; }
-  .link:hover { color: #e9ecf2; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+
+  /* band: the app's colour, nav included (kit: detail pages open with a band) */
+  .band { padding-top: env(safe-area-inset-top); padding-bottom: 2.4rem; --g-pattern: url(pwa-assets/patterns/diamond.png); }
+  .band .g-nav { position: relative; background: transparent; box-shadow: none; }
+  .band .g-nav .g-logo { height: 1.6rem; }
+  .hero { display: flex; flex-direction: column; align-items: center; gap: .9rem; padding: 1.2rem 1.25rem 0; text-align: center; }
+  .app-tile { width: 6.75rem; height: 6.75rem; border-radius: 28.5%; display: block; outline: var(--g-bw) solid color-mix(in srgb, var(--g-on-accent) 22%, transparent); outline-offset: -1px; }
+  .title { margin: 0; color: var(--g-on-accent); }
+  .title.fun { font: 700 clamp(2.8rem, 13vw, 4rem)/.95 var(--g-font-fun); }
+  .title.shout { font: 900 clamp(2.4rem, 11vw, 3.6rem)/var(--g-lh-shout) var(--g-font); letter-spacing: -.015em; text-transform: uppercase; }
+  .by { margin: 0; font-size: var(--g-fs-md); color: var(--g-on-accent); }
+
+  main { width: 100%; max-width: 25rem; margin: 0 auto; padding: 2rem 1.25rem 0; box-sizing: border-box; flex: 1; }
+  section { display: grid; gap: .9rem; }
+  .wide { width: 100%; box-sizing: border-box; }
+  .center { margin: 0; text-align: center; }
+  .lead { margin: 0; text-align: center; font-weight: 700; font-size: var(--g-fs-lg); letter-spacing: -.01em; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: s; }
+  .steps li { display: flex; align-items: center; gap: .85rem; counter-increment: s; line-height: 1.35; }
+  .steps li::before { content: counter(s); flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+    background: var(--g-accent); color: var(--g-on-accent); font: 900 1.05rem/1 var(--g-font); }
+  .steps .g-icon { font-size: 1.1em; }
+  .toggle { justify-self: center; border: 0; background: none; padding: .6rem .8rem; font: inherit; font-size: var(--g-fs-md); cursor: pointer; }
+
+  /* "Tap Share" pointer: iPhone/iPad only, sits under (or above) Chrome's Share button */
+  .callout { position: fixed; z-index: 50; display: none; pointer-events: none; }
+  html[data-ios] .callout { display: block; }
+  html[data-bar=top] .callout { top: .45rem; right: .55rem; }
+  html[data-bar=top][data-pad] .callout { right: 8.6rem; }
+  html[data-bar=bottom] .callout { bottom: calc(env(safe-area-inset-bottom) + .45rem); right: .55rem; }
+  .callout .g-pill { gap: .4em; font-weight: 800; padding: .45em .95em; }
+  html[data-bar=top] .callout .g-pill { background: var(--g-on-accent); color: var(--g-accent); }
+  html[data-bar=bottom] .callout .g-pill { background: var(--g-ink); color: var(--g-white); }
+  html[data-bar=top] .callout .down, html[data-bar=bottom] .callout .up { display: none; }
+  @keyframes bob-up { from { transform: translateY(.35rem); } to { transform: none; } }
+  @keyframes bob-down { from { transform: translateY(-.35rem); } to { transform: none; } }
+  html[data-bar=top] .callout .g-pill { animation: bob-up .8s var(--g-ease) infinite alternate; }
+  html[data-bar=bottom] .callout .g-pill { animation: bob-down .8s var(--g-ease) infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { .callout .g-pill { animation: none !important; } }
+
+  dialog { border: 0; padding: 0; border-radius: var(--g-r-xl); background: var(--g-surface); color: var(--g-text); width: min(21rem, calc(100vw - 2.5rem)); box-shadow: inset 0 0 0 var(--g-bw) var(--g-line-soft); }
+  dialog::backdrop { background: rgba(31,26,23,.55); }
+  .pop { padding: 1.6rem 1.4rem 1.4rem; display: grid; gap: .8rem; justify-items: center; text-align: center; }
+  .pop img { width: 4rem; height: 4rem; border-radius: 28.5%; }
+  .pop p { margin: 0; color: var(--g-text-2); }
+
+  .g-footer { padding: 3rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+  .g-footer .g-brandmark { width: 1.9rem; height: 2.4rem; }
+  .g-footer-small { margin: .6rem 0 0; }
+  html[data-bar=bottom] .g-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 </style>
 </head>
-<body>
+<body class="g-root">
+
+<header class="band g-band g-has-pattern">
+  <div class="g-pattern"></div>
+  <nav class="g-nav" aria-label="Grug Digital">
+    <img class="g-logo" src="pwa-assets/logos/lockup-ink.svg" alt="Grug Digital">
+  </nav>
+  <div class="hero">
+    <img class="app-tile" src="icons/icon-512.png" alt="" width="108" height="108">
+    <h1 class="title fun">Pong</h1>
+    <p class="by">by Grug Digital</p>
+  </div>
+</header>
+
 <main>
-  <img class="logo" src="icons/icon-192.png" alt="" width="104" height="104">
-  <h1>PONG</h1>
-
-  <!-- Not Chrome -->
   <section id="s-blocked" hidden>
-    <p>Pong runs in Google Chrome.</p>
-    <a class="btn" id="open-chrome" href="#" hidden>Open in Chrome</a>
-    <a class="btn" id="get-chrome" href="https://www.google.com/chrome/" rel="noopener">Get Chrome</a>
-    <button class="btn ghost" id="copy" type="button">Copy link</button>
+    <p class="lead">Pong runs in Google Chrome.</p>
+    <a class="g-btn g-btn--primary g-btn--lg wide" id="open-chrome" href="#" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13 2a1 1 0 0 1 1 1v10a1 1 0 1 1-2 0V5.414l-8.293 8.293a1 1 0 1 1-1.414-1.414L10.586 4H3a1 1 0 0 1 0-2z"></path></svg>Open in Chrome</a>
+    <a class="g-btn g-btn--lg wide" id="get-chrome" href="https://www.google.com/chrome/" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 11c.939 0 1.829.067 2.644.18a9.4 9.4 0 0 1-.71 2.03c-.328.656-.691 1.121-1.041 1.411C8.55 14.905 8.248 15 8 15s-.55-.095-.893-.379c-.35-.29-.713-.755-1.04-1.411a9.4 9.4 0 0 1-.712-2.03C6.17 11.068 7.061 11 8 11M4.368 11.346c.198.858.47 1.642.804 2.311q.274.546.594.977a7 7 0 0 1-3.512-2.638q.204-.091.44-.18a11 11 0 0 1 1.674-.47M11.63 11.346c.626.128 1.19.287 1.676.47q.236.088.44.18a7 7 0 0 1-3.513 2.638q.32-.43.595-.977c.335-.67.605-1.453.803-2.311M1.74 4.866c.666.313 1.494.577 2.439.77A15.5 15.5 0 0 0 4 8c0 .803.06 1.6.179 2.363-.945.193-1.773.457-2.439.77A7 7 0 0 1 1 8c0-1.127.267-2.19.74-3.134M14.259 4.866C14.732 5.81 15 6.873 15 8s-.268 2.19-.741 3.133c-.666-.313-1.494-.577-2.439-.77a15.524 15.524 0 0 0 0-4.728c.945-.192 1.773-.456 2.439-.769M10.835 5.806C10.943 6.512 11 7.252 11 8s-.057 1.487-.165 2.193A20 20 0 0 0 8 10c-.999 0-1.955.068-2.836.193A14.5 14.5 0 0 1 5 8c0-.748.056-1.488.164-2.194A20 20 0 0 0 8 6c.998 0 1.954-.07 2.835-.194M8 1c.248 0 .55.095.893.379.35.29.713.755 1.04 1.411.287.573.53 1.259.71 2.028a19.2 19.2 0 0 1-5.288 0c.182-.77.425-1.455.711-2.028.328-.656.691-1.121 1.041-1.411C7.45 1.095 7.752 1 8 1M5.766 1.365a6.6 6.6 0 0 0-.594.978c-.335.67-.606 1.452-.804 2.31a11 11 0 0 1-1.674-.468 7 7 0 0 1-.44-.182 7 7 0 0 1 3.512-2.638M10.233 1.365a7 7 0 0 1 3.512 2.638 7 7 0 0 1-.44.182c-.485.182-1.049.34-1.674.468a10.4 10.4 0 0 0-.803-2.31 6.6 6.6 0 0 0-.595-.978"></path></svg>Get Chrome</a>
+    <button class="g-btn g-btn--lg wide" id="copy" type="button" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M12 3.27c.597.345 1 .99 1 1.73v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5c0-.74.403-1.385 1-1.73V5a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2z"></path> <path fill="currentColor" d="M8 1a2 2 0 0 1 2 2h1v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3h1a2 2 0 0 1 2-2m0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path></svg><span>Copy link</span></button>
   </section>
 
-  <!-- Chrome on Android / desktop -->
   <section id="s-install" hidden>
-    <button class="btn" id="install" type="button">Install</button>
-    <p class="sub">Already installed? Open Pong from your home screen.</p>
+    <button class="g-btn g-btn--primary g-btn--lg wide" id="install" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M8 1a1 1 0 0 1 1 1v5.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L7 7.586V2a1 1 0 0 1 1-1"></path></svg>Install</button>
+    <p class="g-small center">Already installed? Open Pong from your home screen.</p>
   </section>
 
-  <!-- Chrome on iPhone / iPad -->
   <section id="s-ios" hidden>
-    <ol class="steps">
-      <li><span>Tap
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-        Share</span></li>
-      <li><span>Tap <b>Add to Home Screen</b></span></li>
-    </ol>
+    <div class="g-card">
+      <ol class="steps">
+        <li><span>Tap <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1"></path> <path fill="currentColor" d="M7.37 1.225a1 1 0 0 1 1.337.068l4 4a1 1 0 0 1-1.414 1.414L9 4.414V10a1 1 0 0 1-2 0V4.414L4.707 6.707a1 1 0 0 1-1.414-1.414l4-4z"></path></svg> <b>Share</b> <span id="share-where">in the address bar</span></span></li>
+        <li><span>Tap <b>Add to Home Screen</b></span></li>
+      </ol>
+    </div>
+    <p class="g-small center">Already added? Open Pong from your home screen.</p>
+    <button class="toggle g-link" id="bar-toggle" type="button" hidden>Bar at the bottom?</button>
   </section>
 
-  <!-- Just installed -->
   <section id="s-done" hidden>
-    <p>Installed. Open Pong from your apps.</p>
+    <p class="lead"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z"></path></svg> Installed</p>
+    <p class="g-small center">Open Pong from your home screen.</p>
   </section>
-
-  <a class="link" id="play-here" href="play.html" hidden>Play in browser</a>
 </main>
 
+<footer class="g-footer">
+  <span class="g-brandmark" role="img" aria-label="Grug Digital"></span>
+  <p class="g-footer-small">© Grug Digital</p>
+</footer>
+
+<div class="callout" aria-hidden="true">
+  <span class="g-pill"><span class="down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 1a1 1 0 0 1 1 1v9.586l4.293-4.293a1 1 0 0 1 1.414 1.414l-6 6a1 1 0 0 1-1.414 0l-6-6a1 1 0 1 1 1.414-1.414L7 11.586V2a1 1 0 0 1 1-1"></path></svg></span>Tap Share<span class="up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 1a1 1 0 0 1 .707.293l6 6a1 1 0 1 1-1.414 1.414L9 4.414V14a1 1 0 0 1-2 0V4.414L2.707 8.707a1 1 0 1 1-1.414-1.414l6-6 .073-.066A1 1 0 0 1 8 1"></path></svg></span></span>
+</div>
+
 <dialog id="pop" aria-labelledby="pop-title">
-  <div class="pop-inner">
-    <img src="icons/icon-192.png" alt="" width="64" height="64">
-    <h2 id="pop-title"></h2>
+  <div class="pop">
+    <img src="icons/icon-192.png" alt="">
+    <h2 class="g-h3" id="pop-title"></h2>
     <p id="pop-body"></p>
-    <button class="btn" id="pop-ok" type="button">OK</button>
+    <button class="g-btn g-btn--primary wide" id="pop-ok" type="button">OK</button>
   </div>
 </dialog>
 
 <script>
 (function () {
-  var env = window.APP_ENV;
+  var env = window.PWA_ENV;
+  var html = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var show = function (id) { $(id).hidden = false; };
   var hide = function (id) { $(id).hidden = true; };
+  var NAME = 'Pong';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
 
   if (!env.allowed) {
     show('s-blocked');
-    var openBtn = $('open-chrome');
     var url = location.href;
     if (env.isAndroid) {
-      // Android intent: opens this exact page in Chrome, or the Play Store if Chrome is missing.
-      openBtn.href = 'intent://' + url.replace(/^https?:\/\//, '') +
+      $('open-chrome').href = 'intent://' + url.replace(/^https?:\/\//, '') +
         '#Intent;scheme=https;package=com.android.chrome;end';
       show('open-chrome');
-      $('get-chrome').classList.add('ghost');
     } else if (env.isIOS) {
-      openBtn.href = url.replace(/^http(s?):\/\//, function (_, s) { return s ? 'googlechromes://' : 'googlechrome://'; });
+      $('open-chrome').href = url.replace(/^http(s?):\/\//, function (_, s) { return s ? 'googlechromes://' : 'googlechrome://'; });
       show('open-chrome');
-      $('get-chrome').classList.add('ghost');
+    } else {
+      $('get-chrome').classList.add('g-btn--primary');
+      show('copy');
     }
-    if (!env.isAndroid && !env.isIOS) $('copy').hidden = false;
-    else $('copy').hidden = true;
     $('copy').addEventListener('click', function () {
-      var btn = this;
+      var label = this.querySelector('span');
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-        .then(function () { btn.textContent = 'Copied'; })
+        .then(function () { label.textContent = 'Copied'; })
         .catch(function () { prompt('Copy this link:', url); });
     });
     return;
   }
 
-  show('play-here');
-
+  // ---------- Chrome on iPhone / iPad: steps + a pointer at the Share button ----------
   if (env.isIOS) {
     show('s-ios');
+    var isPad = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    html.setAttribute('data-ios', '');
+    if (isPad) html.setAttribute('data-pad', '');
+    var landscape = matchMedia('(orientation: landscape)');
+
+    // Chrome doesn't tell pages where its address bar is. iPad: always on top.
+    // iPhone held sideways: Chrome moves it to the top. iPhone upright: top by default,
+    // and the person can flip it with the link, which we remember.
+    function layout() {
+      var canBeBottom = !isPad && !landscape.matches;
+      var bottom = canBeBottom && store.get('pwa-bar') === 'bottom';
+      html.setAttribute('data-bar', bottom ? 'bottom' : 'top');
+      $('share-where').textContent = isPad ? 'at the top right' : 'in the address bar';
+      $('bar-toggle').hidden = !canBeBottom;
+      $('bar-toggle').textContent = bottom ? 'Bar at the top?' : 'Bar at the bottom?';
+    }
+    $('bar-toggle').addEventListener('click', function () {
+      store.set('pwa-bar', html.getAttribute('data-bar') === 'bottom' ? 'top' : 'bottom');
+      layout();
+    });
+    if (landscape.addEventListener) landscape.addEventListener('change', layout);
+    else if (landscape.addListener) landscape.addListener(layout);
+    layout();
     return;
   }
 
+  // ---------- Chrome on Android / desktop ----------
   show('s-install');
-  var installBtn = $('install');
-  var installed = false;   // true once we know the app is on this device
-
-  // Ask Chrome whether this app is already installed (works on Android Chrome;
-  // other platforms just say "no" and we fall back to the menu hint).
+  var installed = false;
   if (navigator.getInstalledRelatedApps) {
     navigator.getInstalledRelatedApps().then(function (apps) {
       if (apps && apps.length) installed = true;
@@ -211,22 +220,17 @@
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
   $('pop-ok').addEventListener('click', function () { $('pop').close(); });
-  $('pop').addEventListener('click', function (e) {
-    if (e.target === this) this.close();   // tap outside to close
-  });
+  $('pop').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 
-  installBtn.addEventListener('click', function () {
+  $('install').addEventListener('click', function () {
     var e = window.__installEvent;
     if (e && !installed) {
       e.prompt();
       e.userChoice.then(function () { window.__installEvent = null; });
       return;
     }
-    if (installed) {
-      popup('Already installed', 'Open <b>Pong</b> from your home screen.');
-    } else {
-      popup('Already installed?', 'Open <b>Pong</b> from your home screen.<br>If not, tap <b>&#8942;</b> then <b>Install app</b>.');
-    }
+    if (installed) popup('Already installed', 'Open <b>' + NAME + '</b> from your home screen.');
+    else popup('Already installed?', 'Open <b>' + NAME + '</b> from your home screen. If not, tap <b>&#8942;</b> then <b>Install app</b>.');
   });
 
   window.addEventListener('appinstalled', function () {
